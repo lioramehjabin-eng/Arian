@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Our Story — LIORA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="offer-bar" aria-label="Winter Sale Offer">
+    <div class="offer-snow" aria-hidden="true"></div>
+    <div class="offer-track">
+      <span>❄ <span class="offer-pill" data-i18n="offer_1">WINTER SALE 20% OFF</span> ✦ <span data-i18n="offer_2">USE CODE WINTER20 AT CHECKOUT</span></span>
+      <span>❅ <span data-i18n="offer_3">HANDCRAFTED CHURI &amp; ACCESSORIES</span> ✦ <span data-i18n="offer_1">WINTER SALE 20% OFF</span></span>
+      <span>❄ <span class="offer-pill" data-i18n="offer_1">WINTER SALE 20% OFF</span> ✦ <span data-i18n="offer_2">USE CODE WINTER20 AT CHECKOUT</span></span>
+      <span>❅ <span data-i18n="offer_3">HANDCRAFTED CHURI &amp; ACCESSORIES</span> ✦ <span data-i18n="offer_1">WINTER SALE 20% OFF</span></span>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <a class="wordmark" href="index.html">LIORA<span data-i18n="brand_sub">THE TRADITION OF BANGLA</span></a>
+
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="index.html" data-i18n="nav_home">Home</a>
+      <div class="dropdown">
+        <a href="category.html"><span data-i18n="nav_products">Products</span> <span>⌄</span></a>
+        <div class="dropdown-menu">
+          <a href="category.html" data-i18n="nav_all">All Products</a>
+          <a href="category.html?type=Churi" data-i18n="nav_churi">Churi</a>
+          <a href="category.html?type=Accessories" data-i18n="nav_accessories">Accessories</a>
+        </div>
+      </div>
+      <a class="active" href="about.html" data-i18n="nav_about">Our Story</a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang-toggle" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" data-lang="en" onclick="setLanguage('en')">EN</button>
+        <button type="button" class="lang-btn" data-lang="bn" onclick="setLanguage('bn')">বাং</button>
+      </div>
+      <a class="cart-link" href="cart.html">
+        <span data-i18n="nav_cart">Cart</span> <b id="cart-count">0</b>
+      </a>
+      <button type="button" class="menu-toggle" aria-label="Open menu" onclick="toggleMobileMenu()">☰</button>
+    </div>
+  </header>
+
+  <main class="inner-page about-page">
+    <p class="eyebrow" data-i18n="story_eyebrow">A NOTE FROM LIORA</p>
+    <h1 data-i18n="about_h1">The Tradition of Bangla.</h1>
+    <p data-i18n="about_p1">
+      LIORA celebrates the timeless beauty of Bangla tradition through handcrafted churi and thoughtfully chosen accessories. We believe every piece can carry a story — a story of creativity, patience and the care of skilled hands. Our purpose is to bring the charm of our heritage into everyday moments, with quality and love in every detail.
+    </p>
+
+    <div class="about-pillars">
+      <div class="pillar-card" data-reveal>
+        <h3 data-i18n="about_pillar_1_t">Artisan Craft</h3>
+        <p data-i18n="about_pillar_1_d">Every silk bangle and handcrafted accent is shaped patiently by skilled artisans.</p>
+      </div>
+      <div class="pillar-card" data-reveal>
+        <h3 data-i18n="about_pillar_2_t">Honest Quality</h3>
+        <p data-i18n="about_pillar_2_d">Carefully checked threads, pearls, stones, and finishes made to be treasured.</p>
+      </div>
+      <div class="pillar-card" data-reveal>
+        <h3 data-i18n="about_pillar_3_t">COD &amp; Personal Care</h3>
+        <p data-i18n="about_pillar_3_d">Simple Cash on Delivery across Bangladesh with personal support on WhatsApp.</p>
+      </div>
+    </div>
+
+    <a class="text-link" href="category.html" style="margin-top:36px;">
+      <span data-i18n="feat_view_all">View all products</span> <span>↗</span>
+    </a>
+  </main>
+
+  <footer id="contact">
+    <div class="footer-bottom">
+      <span data-i18n="footer_copy">© 2026 LIORA. A celebration of Bangla craft.</span>
+      <a href="https://wa.me/8801632301951" target="_blank" rel="noopener">WhatsApp: 01632301951</a>
+      <a href="https://wa.me/8801342823500" target="_blank" rel="noopener">WhatsApp: 01342823500</a>
+      <a href="https://www.instagram.com/liorabymehjabin?hvrq=czBsbXBpdWl6Z3Y4" target="_blank" rel="noopener">Instagram: @liorabymehjabin</a>
+      <a href="index.html" data-i18n="nav_home">Home</a>
+    </div>
+  </footer>
+
+  <script src="products-data.js"></script>
+  <script src="i18n.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

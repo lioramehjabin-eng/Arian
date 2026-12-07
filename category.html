@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Collection — LIORA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="offer-bar" aria-label="Winter Sale Offer">
+    <div class="offer-snow" aria-hidden="true"></div>
+    <div class="offer-track">
+      <span>❄ <span class="offer-pill" data-i18n="offer_1">WINTER SALE 20% OFF</span> ✦ <span data-i18n="offer_2">USE CODE WINTER20 AT CHECKOUT</span></span>
+      <span>❅ <span data-i18n="offer_3">HANDCRAFTED CHURI &amp; ACCESSORIES</span> ✦ <span data-i18n="offer_1">WINTER SALE 20% OFF</span></span>
+      <span>❄ <span class="offer-pill" data-i18n="offer_1">WINTER SALE 20% OFF</span> ✦ <span data-i18n="offer_2">USE CODE WINTER20 AT CHECKOUT</span></span>
+      <span>❅ <span data-i18n="offer_3">HANDCRAFTED CHURI &amp; ACCESSORIES</span> ✦ <span data-i18n="offer_1">WINTER SALE 20% OFF</span></span>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <a class="wordmark" href="index.html">LIORA<span data-i18n="brand_sub">THE TRADITION OF BANGLA</span></a>
+
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="index.html" data-i18n="nav_home">Home</a>
+      <div class="dropdown">
+        <a class="active" href="category.html"><span data-i18n="nav_products">Products</span> <span>⌄</span></a>
+        <div class="dropdown-menu">
+          <a href="category.html" data-i18n="nav_all">All Products</a>
+          <a href="category.html?type=Churi" data-i18n="nav_churi">Churi</a>
+          <a href="category.html?type=Accessories" data-i18n="nav_accessories">Accessories</a>
+        </div>
+      </div>
+      <a href="about.html" data-i18n="nav_about">Our Story</a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang-toggle" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" data-lang="en" onclick="setLanguage('en')">EN</button>
+        <button type="button" class="lang-btn" data-lang="bn" onclick="setLanguage('bn')">বাং</button>
+      </div>
+      <a class="cart-link" href="cart.html">
+        <span data-i18n="nav_cart">Cart</span> <b id="cart-count">0</b>
+      </a>
+      <button type="button" class="menu-toggle" aria-label="Open menu" onclick="toggleMobileMenu()">☰</button>
+    </div>
+  </header>
+
+  <main class="inner-page">
+    <p class="eyebrow" data-i18n="shop_eyebrow">THOUGHTFULLY CURATED FOR YOU</p>
+    <h1 id="category-title">All Creations</h1>
+    <p class="category-intro" data-i18n="shop_intro">
+      Explore handcrafted Churi and artisanal Accessories. Search, filter by price or size, and sort effortlessly.
+    </p>
+
+    <!-- Search, Category Tabs, Filters & Sort -->
+    <section class="shop-toolbar" aria-label="Product filters">
+      <div class="shop-tabs">
+        <button type="button" class="tab-btn active" data-cat="All" onclick="setShopCategory('All')" data-i18n="nav_all">All Products</button>
+        <button type="button" class="tab-btn" data-cat="Churi" onclick="setShopCategory('Churi')" data-i18n="nav_churi">Churi</button>
+        <button type="button" class="tab-btn" data-cat="Accessories" onclick="setShopCategory('Accessories')" data-i18n="nav_accessories">Accessories</button>
+      </div>
+
+      <div class="shop-controls">
+        <input
+          id="shop-search"
+          class="control-input"
+          type="search"
+          data-i18n-placeholder="search_placeholder"
+          placeholder="Search by name, color, or craft..."
+          aria-label="Search products"
+        >
+
+        <select id="filter-price" class="control-select" aria-label="Filter by price">
+          <option value="all" data-i18n="filter_price_all">All Prices</option>
+          <option value="under500" data-i18n="filter_price_under500">Up to ৳ 500</option>
+          <option value="500plus" data-i18n="filter_price_500plus">Above ৳ 500</option>
+        </select>
+
+        <select id="filter-size" class="control-select" aria-label="Filter by size">
+          <option value="all" data-i18n="filter_size_all">All Sizes</option>
+          <option value="2.2">2.2</option>
+          <option value="2.4">2.4</option>
+          <option value="2.6">2.6</option>
+          <option value="2.8">2.8</option>
+          <option value="Standard">Standard</option>
+        </select>
+
+        <select id="sort-by" class="control-select" aria-label="Sort products">
+          <option value="featured" data-i18n="sort_featured">Sort: Featured</option>
+          <option value="price-asc" data-i18n="sort_price_asc">Price: Low to High</option>
+          <option value="price-desc" data-i18n="sort_price_desc">Price: High to Low</option>
+          <option value="name-asc" data-i18n="sort_name_asc">Name: A – Z</option>
+        </select>
+      </div>
+    </section>
+
+    <div class="shop-status-bar">
+      <span id="results-count">Showing items</span>
+      <button type="button" class="reset-filters" onclick="resetShopFilters()" data-i18n="reset_filters">Reset filters</button>
+    </div>
+
+    <div class="product-grid" id="products"></div>
+  </main>
+
+  <footer id="contact">
+    <div class="footer-bottom">
+      <span data-i18n="footer_copy">© 2026 LIORA. A celebration of Bangla craft.</span>
+      <a href="https://wa.me/8801632301951" target="_blank" rel="noopener">WhatsApp: 01632301951</a>
+      <a href="https://wa.me/8801342823500" target="_blank" rel="noopener">WhatsApp: 01342823500</a>
+      <a href="https://www.instagram.com/liorabymehjabin?hvrq=czBsbXBpdWl6Z3Y4" target="_blank" rel="noopener">Instagram: @liorabymehjabin</a>
+      <a href="index.html" data-i18n="nav_home">Home</a>
+    </div>
+  </footer>
+
+  <script src="products-data.js"></script>
+  <script src="i18n.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product Details — LIORA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="offer-bar" aria-label="Winter Sale Offer">
+    <div class="offer-snow" aria-hidden="true"></div>
+    <div class="offer-track">
+      <span>❄ <span class="offer-pill" data-i18n="offer_1">WINTER SALE 20% OFF</span> ✦ <span data-i18n="offer_2">USE CODE WINTER20 AT CHECKOUT</span></span>
+      <span>❅ <span data-i18n="offer_3">HANDCRAFTED CHURI &amp; ACCESSORIES</span> ✦ <span data-i18n="offer_1">WINTER SALE 20% OFF</span></span>
+      <span>❄ <span class="offer-pill" data-i18n="offer_1">WINTER SALE 20% OFF</span> ✦ <span data-i18n="offer_2">USE CODE WINTER20 AT CHECKOUT</span></span>
+      <span>❅ <span data-i18n="offer_3">HANDCRAFTED CHURI &amp; ACCESSORIES</span> ✦ <span data-i18n="offer_1">WINTER SALE 20% OFF</span></span>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <a class="wordmark" href="index.html">LIORA<span data-i18n="brand_sub">THE TRADITION OF BANGLA</span></a>
+
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="index.html" data-i18n="nav_home">Home</a>
+      <div class="dropdown">
+        <a class="active" href="category.html"><span data-i18n="nav_products">Products</span> <span>⌄</span></a>
+        <div class="dropdown-menu">
+          <a href="category.html" data-i18n="nav_all">All Products</a>
+          <a href="category.html?type=Churi" data-i18n="nav_churi">Churi</a>
+          <a href="category.html?type=Accessories" data-i18n="nav_accessories">Accessories</a>
+        </div>
+      </div>
+      <a href="about.html" data-i18n="nav_about">Our Story</a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang-toggle" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" data-lang="en" onclick="setLanguage('en')">EN</button>
+        <button type="button" class="lang-btn" data-lang="bn" onclick="setLanguage('bn')">বাং</button>
+      </div>
+      <a class="cart-link" href="cart.html">
+        <span data-i18n="nav_cart">Cart</span> <b id="cart-count">0</b>
+      </a>
+      <button type="button" class="menu-toggle" aria-label="Open menu" onclick="toggleMobileMenu()">☰</button>
+    </div>
+  </header>
+
+  <main class="inner-page">
+    <div id="product-detail-root"></div>
+
+    <section class="related-section">
+      <h2 data-i18n="related_title">You may also love</h2>
+      <div class="product-grid" id="related-products"></div>
+    </section>
+  </main>
+
+  <!-- Bangle Size Guide Modal -->
+  <div class="liora-modal-backdrop" id="size-guide-modal" onclick="if(event.target===this) closeModal('size-guide-modal')">
+    <div class="liora-modal">
+      <button type="button" class="modal-close" aria-label="Close" onclick="closeModal('size-guide-modal')">×</button>
+      <p class="eyebrow">LIORA FIT GUIDE</p>
+      <h2 style="font-family:'Playfair Display',serif;color:var(--brown);margin:8px 0 10px;">Bangle (Churi) Size Chart</h2>
+      <p style="font-size:13px;color:var(--muted);">Measure the inner diameter of a bangle that fits comfortably, or measure around your knuckles.</p>
+      <table class="size-table">
+        <thead>
+          <tr><th>Size</th><th>Inner Diameter</th><th>Circumference</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>2.2</strong></td><td>5.4 cm (2.12 in)</td><td>17.0 cm</td></tr>
+          <tr><td><strong>2.4</strong></td><td>5.7 cm (2.25 in)</td><td>17.9 cm</td></tr>
+          <tr><td><strong>2.6</strong></td><td>6.0 cm (2.37 in)</td><td>18.9 cm</td></tr>
+          <tr><td><strong>2.8</strong></td><td>6.4 cm (2.50 in)</td><td>20.0 cm</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Photo Zoom Lightbox -->
+  <div class="liora-modal-backdrop" id="lightbox-modal" onclick="if(event.target===this) closeModal('lightbox-modal')">
+    <div class="liora-modal" style="max-width:760px;padding:16px;background:#fff;">
+      <button type="button" class="modal-close" aria-label="Close" onclick="closeModal('lightbox-modal')">×</button>
+      <img id="lightbox-img" src="" alt="" style="width:100%;max-height:78vh;object-fit:contain;">
+    </div>
+  </div>
+
+  <footer id="contact">
+    <div class="footer-bottom">
+      <span data-i18n="footer_copy">© 2026 LIORA. A celebration of Bangla craft.</span>
+      <a href="https://wa.me/8801632301951" target="_blank" rel="noopener">WhatsApp: 01632301951</a>
+      <a href="https://wa.me/8801342823500" target="_blank" rel="noopener">WhatsApp: 01342823500</a>
+      <a href="https://www.instagram.com/liorabymehjabin?hvrq=czBsbXBpdWl6Z3Y4" target="_blank" rel="noopener">Instagram: @liorabymehjabin</a>
+      <a href="category.html" data-i18n="nav_all">All Products</a>
+    </div>
+  </footer>
+
+  <script src="products-data.js"></script>
+  <script src="i18n.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
