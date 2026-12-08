@@ -64,9 +64,11 @@
             type="text"
             data-i18n-placeholder="promo_placeholder"
             placeholder="Promo code (e.g. WINTER20 or Kacher Manush)"
+            onkeydown="if (event.key === 'Enter') { event.preventDefault(); applyPromoCode(); }"
           >
           <button type="button" class="button button-dark" style="padding:0 20px;" onclick="applyPromoCode()" data-i18n="promo_apply">Apply</button>
         </div>
+        <div id="applied-coupons" class="applied-coupons" aria-live="polite"></div>
         <p class="promo-hint" id="promo-feedback" data-i18n="promo_hint">Apply WINTER20 (20% off) or Kacher Manush (Free Dhaka delivery)!</p>
 
         <div class="summary-lines">

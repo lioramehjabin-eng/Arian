@@ -77,9 +77,11 @@ function getCart() {
   }
 }
 
-function saveCart(cart) {
+function saveCart(cart, skipCountUpdate = false) {
   localStorage.setItem("liora-cart", JSON.stringify(cart));
-  updateCartCount();
+  if (!skipCountUpdate) {
+    updateCartCount();
+  }
 }
 
 function updateCartCount() {
@@ -89,11 +91,107 @@ function updateCartCount() {
   });
 }
 
+function triggerCartBump() {
+  const cartLink = document.querySelector(".cart-link");
+  if (!cartLink) return;
+  cartLink.classList.remove("cart-bump");
+  void cartLink.offsetWidth;
+  cartLink.classList.add("cart-bump");
+  clearTimeout(window.__lioraCartBumpTimer);
+  window.__lioraCartBumpTimer = setTimeout(() => {
+    cartLink.classList.remove("cart-bump");
+  }, 460);
+}
+
+function findSourceImageForTrigger(triggerEl) {
+  if (!triggerEl || typeof triggerEl.closest !== "function") return null;
+  const card = triggerEl.closest(".product-card");
+  if (card) {
+    return card.querySelector(".product-media img");
+  }
+  const detailLayout = triggerEl.closest(".product-detail-layout");
+  if (detailLayout) {
+    return detailLayout.querySelector("#detail-main-img");
+  }
+  return null;
+}
+
+function animateFlyToCart(sourceImgEl, onLand) {
+  const finish = () => {
+    if (typeof onLand === "function") onLand();
+  };
+
+  const prefersReduced =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const cartTarget = document.getElementById("cart-count") || document.querySelector(".cart-link");
+
+  if (!sourceImgEl || !cartTarget || prefersReduced || typeof HTMLElement.prototype.animate !== "function") {
+    finish();
+    return;
+  }
+
+  const startRect = sourceImgEl.getBoundingClientRect();
+  const targetRect = cartTarget.getBoundingClientRect();
+  if (!startRect.width || !startRect.height || !targetRect.width || !targetRect.height) {
+    finish();
+    return;
+  }
+
+  const clone = document.createElement("img");
+  clone.src = sourceImgEl.currentSrc || sourceImgEl.src;
+  clone.alt = "";
+  clone.className = "fly-cart-clone";
+  clone.style.width = `${startRect.width}px`;
+  clone.style.height = `${startRect.height}px`;
+  document.body.appendChild(clone);
+
+  const halfW = startRect.width / 2;
+  const halfH = startRect.height / 2;
+  const startX = startRect.left + halfW;
+  const startY = startRect.top + halfH;
+  const endX = targetRect.left + targetRect.width / 2;
+  const endY = targetRect.top + targetRect.height / 2;
+
+  const ctrlX = (startX + endX) / 2;
+  const ctrlY = Math.min(startY, endY) - Math.max(70, Math.min(180, Math.abs(endX - startX) * 0.28));
+
+  const steps = 18;
+  const keyframes = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const inv = 1 - t;
+    const x = inv * inv * startX + 2 * inv * t * ctrlX + t * t * endX;
+    const y = inv * inv * startY + 2 * inv * t * ctrlY + t * t * endY;
+    const scale = 1 - 0.84 * t;
+    const opacity = t < 0.72 ? 1 : Math.max(0.25, 1 - ((t - 0.72) / 0.28) * 0.75);
+    keyframes.push({
+      transform: `translate3d(${x - halfW}px, ${y - halfH}px, 0) scale(${scale})`,
+      opacity
+    });
+  }
+
+  let completed = false;
+  const done = () => {
+    if (completed) return;
+    completed = true;
+    clone.remove();
+    finish();
+  };
+
+  const anim = clone.animate(keyframes, {
+    duration: 680,
+    easing: "cubic-bezier(0.32, 0.08, 0.24, 1)",
+    fill: "forwards"
+  });
+  anim.onfinish = done;
+  anim.oncancel = done;
+}
+
 function findProductById(id) {
   return LIORA_PRODUCTS.find((p) => p.id === id) || LIORA_PRODUCTS[0];
 }
 
-function addToCartById(productId, selectedSize, qty) {
+function addToCartById(productId, selectedSize, qty, triggerEl) {
   const product = findProductById(productId);
   if (!product) return;
 
@@ -116,7 +214,14 @@ function addToCartById(productId, selectedSize, qty) {
     });
   }
 
-  saveCart(cart);
+  const sourceImg = findSourceImageForTrigger(triggerEl);
+  saveCart(cart, Boolean(sourceImg));
+
+  animateFlyToCart(sourceImg, () => {
+    updateCartCount();
+    triggerCartBump();
+  });
+
   showToast(`${getProductField(product, "name")} (${size}) ${t("toast_added")}`);
 }
 
@@ -229,7 +334,7 @@ function buildProductCardHTML(p, immediateReveal = false) {
           ${p.originalPrice ? `<span class="product-price-old">${formatPrice(p.originalPrice)}</span>` : ""}
         </div>
         <div class="product-card-actions">
-          <button class="btn-card" type="button" onclick="addToCartById('${p.id}', '${defaultSize}', 1)">
+          <button class="btn-card" type="button" onclick="addToCartById('${p.id}', '${defaultSize}', 1, this)">
             ${t("add_to_cart")}
           </button>
           <a class="btn-card-ghost" href="${detailUrl}">${t("view_details")}</a>
@@ -498,7 +603,7 @@ function renderProductDetail() {
             <button type="button" onclick="changeDetailQty(1)">+</button>
           </div>
           <div class="detail-buy-buttons">
-            <button type="button" class="button button-dark" onclick="addDetailToCart()">
+            <button type="button" class="button button-dark" onclick="addDetailToCart(this)">
               ${t("add_to_cart")}
             </button>
             <button type="button" class="btn-whatsapp" onclick="orderSingleOnWhatsApp()">
@@ -550,9 +655,9 @@ function changeDetailQty(delta) {
   if (el) el.textContent = detailState.qty;
 }
 
-function addDetailToCart() {
+function addDetailToCart(triggerEl) {
   if (!detailState.product) return;
-  addToCartById(detailState.product.id, detailState.selectedSize, detailState.qty);
+  addToCartById(detailState.product.id, detailState.selectedSize, detailState.qty, triggerEl);
 }
 
 function orderSingleOnWhatsApp() {
@@ -624,6 +729,13 @@ function clearCart() {
   localStorage.removeItem("liora-free-dhaka");
   cartState.promoApplied = false;
   cartState.freeDhakaApplied = false;
+  const input = document.getElementById("promo-input");
+  const msgEl = document.getElementById("promo-feedback");
+  if (input) {
+    input.value = "";
+    input.disabled = false;
+  }
+  if (msgEl) msgEl.textContent = t("promo_hint");
   renderCart();
 }
 
@@ -631,22 +743,90 @@ function applyPromoCode() {
   const input = document.getElementById("promo-input");
   const msgEl = document.getElementById("promo-feedback");
   if (!input) return;
+  input.disabled = false;
   const code = input.value.trim().toUpperCase().replace(/\s+/g, " ");
+  if (!code) return;
+
   if (code === LIORA_CONFIG.winterPromoCode) {
-    cartState.promoApplied = true;
-    localStorage.setItem("liora-promo", LIORA_CONFIG.winterPromoCode);
-    if (msgEl) msgEl.textContent = t("promo_applied");
-  } else if (code === LIORA_CONFIG.freeDhakaPromoCode) {
-    cartState.freeDhakaApplied = true;
-    localStorage.setItem("liora-free-dhaka", LIORA_CONFIG.freeDhakaPromoCode);
-    if (msgEl) {
-      msgEl.textContent =
-        cartState.zone === "insideDhaka" ? t("promo_dhaka_applied") : t("promo_dhaka_outside");
+    if (cartState.promoApplied) {
+      if (msgEl) msgEl.textContent = t("promo_already_applied");
+    } else {
+      cartState.promoApplied = true;
+      localStorage.setItem("liora-promo", LIORA_CONFIG.winterPromoCode);
+      if (msgEl) msgEl.textContent = t("promo_applied");
     }
+    input.value = "";
+  } else if (code === LIORA_CONFIG.freeDhakaPromoCode) {
+    if (cartState.freeDhakaApplied) {
+      if (msgEl) msgEl.textContent = t("promo_already_applied");
+    } else {
+      cartState.freeDhakaApplied = true;
+      localStorage.setItem("liora-free-dhaka", LIORA_CONFIG.freeDhakaPromoCode);
+      if (msgEl) {
+        msgEl.textContent =
+          cartState.zone === "insideDhaka" ? t("promo_dhaka_applied") : t("promo_dhaka_outside");
+      }
+    }
+    input.value = "";
   } else {
     if (msgEl) msgEl.textContent = t("promo_invalid");
   }
   renderCart();
+}
+
+function removePromoCode(code) {
+  const normalized = String(code || "").trim().toUpperCase().replace(/\s+/g, " ");
+  if (normalized === LIORA_CONFIG.winterPromoCode) {
+    cartState.promoApplied = false;
+    localStorage.removeItem("liora-promo");
+  } else if (normalized === LIORA_CONFIG.freeDhakaPromoCode) {
+    cartState.freeDhakaApplied = false;
+    localStorage.removeItem("liora-free-dhaka");
+  }
+  const msgEl = document.getElementById("promo-feedback");
+  if (msgEl) {
+    msgEl.textContent =
+      cartState.promoApplied || cartState.freeDhakaApplied ? t("promo_removed") : t("promo_hint");
+  }
+  renderCart();
+}
+
+function renderAppliedCoupons() {
+  const container = document.getElementById("applied-coupons");
+  if (!container) return;
+
+  const tags = [];
+  if (cartState.promoApplied) {
+    tags.push({
+      code: LIORA_CONFIG.winterPromoCode,
+      display: LIORA_CONFIG.winterPromoCode,
+      label: t("promo_tag_winter")
+    });
+  }
+  if (cartState.freeDhakaApplied) {
+    tags.push({
+      code: LIORA_CONFIG.freeDhakaPromoCode,
+      display: "Kacher Manush",
+      label: t("promo_tag_dhaka")
+    });
+  }
+
+  container.innerHTML = tags
+    .map(
+      (tag) => `
+      <span class="coupon-tag">
+        <span>${tag.display}</span>
+        <span class="coupon-tag-label">· ${tag.label}</span>
+        <button
+          type="button"
+          class="coupon-tag-remove"
+          aria-label="Remove ${tag.display}"
+          onclick="removePromoCode('${tag.code}')"
+        >×</button>
+      </span>
+    `
+    )
+    .join("");
 }
 
 function setDeliveryZone(zone) {
@@ -725,19 +905,10 @@ function renderCart() {
   if (totEl) totEl.textContent = formatPrice(total);
 
   const promoInput = document.getElementById("promo-input");
-  const promoFeedback = document.getElementById("promo-feedback");
-  if (promoInput && !promoInput.value) {
-    if (cartState.freeDhakaApplied) {
-      promoInput.value = "Kacher Manush";
-      if (promoFeedback) {
-        promoFeedback.textContent =
-          cartState.zone === "insideDhaka" ? t("promo_dhaka_applied") : t("promo_dhaka_outside");
-      }
-    } else if (cartState.promoApplied) {
-      promoInput.value = LIORA_CONFIG.winterPromoCode;
-      if (promoFeedback) promoFeedback.textContent = t("promo_applied");
-    }
+  if (promoInput) {
+    promoInput.disabled = false;
   }
+  renderAppliedCoupons();
 }
 
 function submitCODWhatsAppOrder(event) {

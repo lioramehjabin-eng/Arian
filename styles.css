@@ -356,6 +356,36 @@ textarea {
   align-items: center;
   justify-content: center;
   font-size: 10px;
+  transition: transform 0.25s var(--ease-lux), background 0.25s ease;
+}
+
+.cart-link.cart-bump {
+  animation: cartBump 0.45s var(--ease-lux);
+  border-color: var(--terra);
+}
+
+.cart-link.cart-bump b {
+  background: var(--terra);
+  transform: scale(1.18);
+}
+
+@keyframes cartBump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.09); }
+  100% { transform: scale(1); }
+}
+
+.fly-cart-clone {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 2500;
+  pointer-events: none;
+  object-fit: cover;
+  border-radius: 14px;
+  box-shadow: 0 14px 32px rgba(45, 29, 21, 0.28);
+  transform-origin: center center;
+  will-change: transform, opacity;
 }
 
 .menu-toggle {
@@ -1384,7 +1414,59 @@ textarea {
 .promo-row {
   display: flex;
   gap: 8px;
-  margin: 18px 0 6px;
+  margin: 18px 0 8px;
+}
+
+.applied-coupons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
+.applied-coupons:empty {
+  display: none;
+}
+
+.coupon-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px 5px 12px;
+  border-radius: 999px;
+  background: var(--ivory-soft);
+  border: 1px solid var(--terra);
+  color: var(--brown);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+}
+
+.coupon-tag-label {
+  color: var(--terra);
+  font-weight: 500;
+}
+
+.coupon-tag-remove {
+  border: 0;
+  background: rgba(158, 75, 58, 0.12);
+  color: var(--brown);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.coupon-tag-remove:hover {
+  background: var(--terra);
+  color: #fff;
 }
 
 .promo-hint {
@@ -1733,7 +1815,8 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   .offer-track,
   .snowflake,
-  .offer-bar {
+  .offer-bar,
+  .cart-link.cart-bump {
     animation: none !important;
   }
   [data-reveal] {
