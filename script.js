@@ -84,23 +84,74 @@ function saveCart(cart, skipCountUpdate = false) {
   }
 }
 
+function ensureFloatingCart() {
+  if (document.getElementById("cart-items")) return null;
+  let widget = document.getElementById("floating-cart-widget");
+  if (!widget) {
+    widget = document.createElement("a");
+    widget.id = "floating-cart-widget";
+    widget.className = "floating-cart-widget";
+    widget.href = "cart.html";
+    widget.setAttribute("aria-label", "View cart");
+    widget.innerHTML = `
+      <span class="floating-cart-icon" id="floating-cart-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M6 7h12l-1.2 12.2a1.5 1.5 0 0 1-1.5 1.3H8.7a1.5 1.5 0 0 1-1.5-1.3L6 7z"/>
+          <path d="M9 7V5.5a3 3 0 0 1 6 0V7"/>
+        </svg>
+      </span>
+      <span class="floating-cart-label" data-i18n="nav_cart">${t("nav_cart")}</span>
+      <b class="floating-cart-badge" id="floating-cart-count">0</b>
+    `;
+    document.body.appendChild(widget);
+  }
+  return widget;
+}
+
+function getFloatingCartIconTarget() {
+  const widget = ensureFloatingCart();
+  if (!widget) return null;
+  widget.classList.add("is-visible");
+  const icon = document.getElementById("floating-cart-icon") || widget;
+  const cs = window.getComputedStyle(widget);
+  const right = parseFloat(cs.right) || 24;
+  const bottom = parseFloat(cs.bottom) || 24;
+  const restLeft = window.innerWidth - right - widget.offsetWidth;
+  const restTop = window.innerHeight - bottom - widget.offsetHeight;
+  return {
+    x: restLeft + icon.offsetLeft + icon.offsetWidth / 2,
+    y: restTop + icon.offsetTop + icon.offsetHeight / 2
+  };
+}
+
 function updateCartCount() {
   const count = getCart().reduce((sum, item) => sum + Number(item.qty || 0), 0);
-  document.querySelectorAll("#cart-count, .cart-count-badge").forEach((el) => {
+  document.querySelectorAll("#cart-count, #floating-cart-count, .cart-count-badge").forEach((el) => {
     el.textContent = count;
   });
+  const floatingWidget = document.getElementById("floating-cart-widget") || ensureFloatingCart();
+  if (floatingWidget) {
+    floatingWidget.classList.toggle("is-visible", count > 0);
+  }
 }
 
 function triggerCartBump() {
-  const cartLink = document.querySelector(".cart-link");
-  if (!cartLink) return;
-  cartLink.classList.remove("cart-bump");
-  void cartLink.offsetWidth;
-  cartLink.classList.add("cart-bump");
+  const targets = [
+    document.querySelector(".cart-link"),
+    document.getElementById("floating-cart-widget")
+  ].filter(Boolean);
+  if (!targets.length) return;
+
+  targets.forEach((el) => {
+    el.classList.remove("cart-bump");
+    void el.offsetWidth;
+    el.classList.add("cart-bump");
+  });
+
   clearTimeout(window.__lioraCartBumpTimer);
   window.__lioraCartBumpTimer = setTimeout(() => {
-    cartLink.classList.remove("cart-bump");
-  }, 460);
+    targets.forEach((el) => el.classList.remove("cart-bump"));
+  }, 620);
 }
 
 function findSourceImageForTrigger(triggerEl) {
@@ -123,18 +174,33 @@ function animateFlyToCart(sourceImgEl, onLand) {
 
   const prefersReduced =
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const cartTarget = document.getElementById("cart-count") || document.querySelector(".cart-link");
+  const floatingTarget = getFloatingCartIconTarget();
+  const fallbackEl = document.getElementById("cart-count") || document.querySelector(".cart-link");
 
-  if (!sourceImgEl || !cartTarget || prefersReduced || typeof HTMLElement.prototype.animate !== "function") {
+  if (!sourceImgEl || (!floatingTarget && !fallbackEl) || prefersReduced || typeof HTMLElement.prototype.animate !== "function") {
     finish();
     return;
   }
 
   const startRect = sourceImgEl.getBoundingClientRect();
-  const targetRect = cartTarget.getBoundingClientRect();
-  if (!startRect.width || !startRect.height || !targetRect.width || !targetRect.height) {
+  if (!startRect.width || !startRect.height) {
     finish();
     return;
+  }
+
+  let endX;
+  let endY;
+  if (floatingTarget) {
+    endX = floatingTarget.x;
+    endY = floatingTarget.y;
+  } else {
+    const targetRect = fallbackEl.getBoundingClientRect();
+    if (!targetRect.width || !targetRect.height) {
+      finish();
+      return;
+    }
+    endX = targetRect.left + targetRect.width / 2;
+    endY = targetRect.top + targetRect.height / 2;
   }
 
   const clone = document.createElement("img");
@@ -149,23 +215,24 @@ function animateFlyToCart(sourceImgEl, onLand) {
   const halfH = startRect.height / 2;
   const startX = startRect.left + halfW;
   const startY = startRect.top + halfH;
-  const endX = targetRect.left + targetRect.width / 2;
-  const endY = targetRect.top + targetRect.height / 2;
+  const endScale = Math.max(0.1, Math.min(0.28, 28 / Math.max(startRect.width, startRect.height)));
 
   const ctrlX = (startX + endX) / 2;
-  const ctrlY = Math.min(startY, endY) - Math.max(70, Math.min(180, Math.abs(endX - startX) * 0.28));
+  const ctrlY = Math.min(startY, endY) - Math.max(85, Math.min(200, Math.abs(endX - startX) * 0.25));
 
-  const steps = 18;
+  const steps = 30;
   const keyframes = [];
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
     const inv = 1 - t;
     const x = inv * inv * startX + 2 * inv * t * ctrlX + t * t * endX;
     const y = inv * inv * startY + 2 * inv * t * ctrlY + t * t * endY;
-    const scale = 1 - 0.84 * t;
-    const opacity = t < 0.72 ? 1 : Math.max(0.25, 1 - ((t - 0.72) / 0.28) * 0.75);
+    const scale = 1 - (1 - endScale) * t;
+    const opacity = t < 0.78 ? 1 : Math.max(0.2, 1 - ((t - 0.78) / 0.22) * 0.8);
+    const radius = `${Math.round(14 + 36 * t)}%`;
     keyframes.push({
       transform: `translate3d(${x - halfW}px, ${y - halfH}px, 0) scale(${scale})`,
+      borderRadius: radius,
       opacity
     });
   }
@@ -179,8 +246,8 @@ function animateFlyToCart(sourceImgEl, onLand) {
   };
 
   const anim = clone.animate(keyframes, {
-    duration: 680,
-    easing: "cubic-bezier(0.32, 0.08, 0.24, 1)",
+    duration: 720,
+    easing: "cubic-bezier(0.22, 0.61, 0.36, 1)",
     fill: "forwards"
   });
   anim.onfinish = done;
@@ -911,7 +978,16 @@ function renderCart() {
   renderAppliedCoupons();
 }
 
-function submitCODWhatsAppOrder(event) {
+function escapeHTML(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function submitCODOrder(event) {
   event.preventDefault();
   const cart = getCart();
   if (!cart.length) {
@@ -931,8 +1007,9 @@ function submitCODWhatsAppOrder(event) {
 
   const { subtotal, discount, delivery, total, freeDhaka } = calculateCartTotals();
   const orderRef = "LIORA-" + Date.now().toString().slice(-6);
-  const zoneLabel = cartState.zone === "insideDhaka" ? "Inside Dhaka" : "Outside Dhaka";
-  const payLabel = "Direct Checkout — Cash on Delivery (COD)";
+  const zoneLabel = cartState.zone === "insideDhaka" ? t("zone_inside") : t("zone_outside");
+  const payLabel = t("pay_cod");
+  const lang = getLang();
 
   const itemsText = cart
     .map(
@@ -943,44 +1020,179 @@ function submitCODWhatsAppOrder(event) {
     )
     .join("\n");
 
-  const fullMessage =
-    `*NEW LIORA DIRECT ORDER*\n` +
-    `*Order Code:* ${orderRef}\n\n` +
-    `*Items:*\n${itemsText}\n\n` +
+  const summaryText =
+    `LIORA ORDER SUMMARY\n` +
+    `Order Code: ${orderRef}\n\n` +
+    `Items:\n${itemsText}\n\n` +
     `Subtotal: ${formatPrice(subtotal)}\n` +
     (discount > 0 ? `Winter Sale (WINTER20): -${formatPrice(discount)}\n` : "") +
-    `Delivery (${zoneLabel}): ${freeDhaka ? "FREE (Coupon: Kacher Manush)" : formatPrice(delivery)}\n` +
-    `*Grand Total: ${formatPrice(total)}*\n\n` +
-    `*Customer Details:*\n` +
+    `Delivery (${cartState.zone === "insideDhaka" ? "Inside Dhaka" : "Outside Dhaka"}): ${
+      freeDhaka ? "FREE (Coupon: Kacher Manush)" : formatPrice(delivery)
+    }\n` +
+    `Grand Total: ${formatPrice(total)}\n\n` +
+    `Customer Details:\n` +
     `Name: ${name}\n` +
     `Phone: ${phone}\n` +
     `Address: ${address}\n` +
     `Payment: ${payLabel}\n` +
     (note ? `Note: ${note}\n` : "");
 
-  const wpUrl = `https://wa.me/${LIORA_CONFIG.whatsappNumber}?text=${encodeURIComponent(fullMessage)}`;
-  window.open(wpUrl, "_blank", "noopener");
+  window.__lastOrderSummaryText = summaryText;
 
-  const confirmModal = document.getElementById("order-confirm-modal");
-  const confirmCode = document.getElementById("order-confirm-code");
-  const confirmText = document.getElementById("order-confirm-summary");
-  const confirmWpLink = document.getElementById("order-confirm-wp-link");
-  if (confirmCode) {
-    confirmCode.textContent = orderRef;
+  const itemsHTML = cart
+    .map((item) => {
+      const displayName = lang === "bn" && item.nameBn ? item.nameBn : item.name;
+      return `
+        <div class="order-summary-item">
+          <div>
+            <strong>${escapeHTML(displayName)}</strong>
+            <span>Size: ${escapeHTML(item.size || "Standard")} × ${Number(item.qty)}</span>
+          </div>
+          <strong>${formatPrice(item.price * item.qty)}</strong>
+        </div>
+      `;
+    })
+    .join("");
+
+  const checkoutForm = document.getElementById("checkout-form");
+  const checkoutHeading = document.getElementById("checkout-heading");
+  const summaryPanel = document.getElementById("order-summary-panel");
+
+  if (checkoutForm) {
+    checkoutForm.hidden = true;
+    checkoutForm.style.display = "none";
   }
-  if (confirmModal && confirmText && confirmWpLink) {
-    confirmText.textContent = fullMessage;
-    confirmWpLink.href = wpUrl;
-    confirmModal.classList.add("open");
+  if (checkoutHeading) {
+    checkoutHeading.hidden = true;
+  }
+
+  if (summaryPanel) {
+    summaryPanel.innerHTML = `
+      <p class="eyebrow">${t("order_confirmed_eyebrow")}</p>
+      <h2 class="order-summary-title">${t("order_summary_heading")}</h2>
+      <p class="order-summary-sub">${t("order_summary_sub")}</p>
+
+      <div class="order-code-badge">
+        <span>${t("order_code_label")}</span>
+        <strong>${escapeHTML(orderRef)}</strong>
+      </div>
+
+      <div class="order-summary-block">
+        <h3>${t("order_items_label")}</h3>
+        <div class="order-summary-items">${itemsHTML}</div>
+      </div>
+
+      <div class="order-summary-block">
+        <h3>${t("order_customer_label")}</h3>
+        <div class="order-summary-meta">
+          <div><span>${t("field_name").replace(" *", "")}</span><strong>${escapeHTML(name)}</strong></div>
+          <div><span>${t("field_phone").replace(" *", "")}</span><strong>${escapeHTML(phone)}</strong></div>
+          <div><span>${t("field_zone").replace(" *", "")}</span><strong>${escapeHTML(zoneLabel)}</strong></div>
+          <div><span>${t("field_address").replace(" *", "")}</span><strong>${escapeHTML(address)}</strong></div>
+          <div><span>${t("order_payment_label")}</span><strong>${escapeHTML(payLabel)}</strong></div>
+          ${note ? `<div><span>${t("order_note_label")}</span><strong>${escapeHTML(note)}</strong></div>` : ""}
+        </div>
+      </div>
+
+      <div class="summary-lines" style="margin-bottom:16px;">
+        <div class="summary-line">
+          <span>${t("subtotal")}</span>
+          <strong>${formatPrice(subtotal)}</strong>
+        </div>
+        ${
+          discount > 0
+            ? `<div class="summary-line"><span>${t("discount")}</span><strong style="color:var(--terra);">- ${formatPrice(
+                discount
+              )}</strong></div>`
+            : ""
+        }
+        <div class="summary-line">
+          <span>${t("delivery")}</span>
+          <strong>${freeDhaka ? "৳ 0 (FREE)" : formatPrice(delivery)}</strong>
+        </div>
+        <div class="summary-line summary-total">
+          <span>${t("total")}</span>
+          <span>${formatPrice(total)}</span>
+        </div>
+      </div>
+
+      <div class="order-summary-actions">
+        <button type="button" class="button button-dark" onclick="copyOrderSummary()">${t("order_copy_btn")}</button>
+        <button type="button" class="button button-outline" onclick="reopenCheckoutForm()">${t("order_edit_btn")}</button>
+        <a class="button button-outline" href="category.html">${t("cart_continue")}</a>
+      </div>
+    `;
+    summaryPanel.hidden = false;
+    summaryPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+}
+
+function revealCheckoutForm() {
+  const cart = getCart();
+  if (!cart.length) {
+    alert(t("cart_empty"));
+    return;
+  }
+
+  const cartLayout = document.querySelector(".cart-layout");
+  const checkoutSection = document.getElementById("checkout-section");
+  const checkoutForm = document.getElementById("checkout-form");
+  const checkoutHeading = document.getElementById("checkout-heading");
+  const summaryPanel = document.getElementById("order-summary-panel");
+
+  if (cartLayout) {
+    cartLayout.classList.add("checkout-open");
+  }
+  if (checkoutSection) {
+    checkoutSection.hidden = false;
+  }
+  if (summaryPanel) {
+    summaryPanel.hidden = true;
+  }
+  if (checkoutHeading) {
+    checkoutHeading.hidden = false;
+  }
+  if (checkoutForm) {
+    checkoutForm.hidden = false;
+    checkoutForm.style.display = "";
+  }
+  if (checkoutSection) {
+    checkoutSection.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  const nameInput = document.getElementById("cust-name");
+  if (nameInput) {
+    nameInput.focus({ preventScroll: true });
+  }
+}
+
+function reopenCheckoutForm() {
+  const checkoutSection = document.getElementById("checkout-section");
+  const checkoutForm = document.getElementById("checkout-form");
+  const checkoutHeading = document.getElementById("checkout-heading");
+  const summaryPanel = document.getElementById("order-summary-panel");
+  if (checkoutSection) {
+    checkoutSection.hidden = false;
+  }
+  if (summaryPanel) {
+    summaryPanel.hidden = true;
+  }
+  if (checkoutHeading) {
+    checkoutHeading.hidden = false;
+  }
+  if (checkoutForm) {
+    checkoutForm.hidden = false;
+    checkoutForm.style.display = "";
   }
 }
 
 function copyOrderSummary() {
-  const el = document.getElementById("order-confirm-summary");
-  if (!el) return;
-  navigator.clipboard.writeText(el.textContent).then(() => {
-    showToast("Order summary copied!");
-  });
+  const text = window.__lastOrderSummaryText;
+  if (!text) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast(t("order_copied"));
+    });
+  }
 }
 
 /* ==========================================================================
@@ -988,6 +1200,7 @@ function copyOrderSummary() {
    ========================================================================== */
 document.addEventListener("DOMContentLoaded", () => {
   initOfferSnow();
+  ensureFloatingCart();
   updateCartCount();
   applyTranslations();
   closeMobileMenuOnNav();

@@ -21,7 +21,13 @@
   </div>
 
   <header class="site-header">
-    <a class="wordmark" href="index.html">LIORA<span data-i18n="brand_sub">THE TRADITION OF BANGLA</span></a>
+    <a class="wordmark" href="index.html">
+      <img class="header-logo" src="assets/liora-logo.jpg" alt="LIORA by Mehjabin">
+      <span class="wordmark-text">
+        <strong class="wordmark-title">LIORA</strong>
+        <span class="wordmark-sub" data-i18n="brand_sub">THE TRADITION OF BANGLA</span>
+      </span>
+    </a>
 
     <nav class="main-nav" aria-label="Main navigation">
       <a href="index.html" data-i18n="nav_home">Home</a>
@@ -90,22 +96,28 @@
           </div>
         </div>
 
-        <div style="display:flex;flex-wrap:wrap;gap:12px;">
+        <div class="cart-cta-stack">
+          <button
+            id="complete-checkout-btn"
+            type="button"
+            class="button button-dark"
+            onclick="revealCheckoutForm()"
+            data-i18n="cart_complete_checkout"
+          >Complete Checkout</button>
           <a class="button button-outline" href="category.html" data-i18n="cart_continue">Explore collection</a>
-          <button type="button" class="button button-outline" onclick="clearCart()" data-i18n="cart_clear">Clear cart</button>
         </div>
       </section>
 
       <!-- Direct Checkout (Cash on Delivery) -->
-      <section class="checkout-box">
-        <h2 style="font-family:'Playfair Display',serif;color:var(--brown);margin:0 0 20px;font-size:26px;" data-i18n="checkout_title">
+      <section id="checkout-section" class="checkout-box" hidden>
+        <h2 id="checkout-heading" style="font-family:'Playfair Display',serif;color:var(--brown);margin:0 0 20px;font-size:26px;" data-i18n="checkout_title">
           Direct Checkout (Cash on Delivery)
         </h2>
 
-        <form class="checkout-form" onsubmit="submitCODWhatsAppOrder(event)">
+        <form id="checkout-form" class="checkout-form" onsubmit="submitCODOrder(event)">
           <div class="form-field">
             <label for="cust-name" data-i18n="field_name">Full Name *</label>
-            <input id="cust-name" class="control-input" type="text" required placeholder="e.g. Miss Protha">
+            <input id="cust-name" class="control-input" type="text" required placeholder="e.g. Miss Mehjabin">
           </div>
 
           <div class="form-field">
@@ -146,24 +158,11 @@
             </button>
           </div>
         </form>
+
+        <div id="order-summary-panel" class="order-summary-panel" hidden aria-live="polite"></div>
       </section>
     </div>
   </main>
-
-  <!-- Order Confirmation Summary Modal -->
-  <div class="liora-modal-backdrop" id="order-confirm-modal" onclick="if(event.target===this) closeModal('order-confirm-modal')">
-    <div class="liora-modal">
-      <button type="button" class="modal-close" aria-label="Close" onclick="closeModal('order-confirm-modal')">×</button>
-      <p class="eyebrow">DIRECT CHECKOUT CONFIRMED</p>
-      <h2 style="font-family:'Playfair Display',serif;color:var(--brown);margin:8px 0 6px;">Your LIORA Order Code: <span id="order-confirm-code" style="color:var(--terra);"></span></h2>
-      <p style="font-size:13px;color:var(--muted);">Your order has been generated and sent directly to WhatsApp (01632301951). If WhatsApp didn't open automatically, click below or copy your order summary.</p>
-      <pre id="order-confirm-summary" style="background:var(--cream);padding:14px;font-size:12px;white-space:pre-wrap;border:1px solid var(--border);margin:14px 0;"></pre>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;">
-        <a id="order-confirm-wp-link" href="#" target="_blank" rel="noopener" class="btn-whatsapp" style="text-align:center;">Open WhatsApp</a>
-        <button type="button" class="button button-outline" onclick="copyOrderSummary()">Copy Summary</button>
-      </div>
-    </div>
-  </div>
 
   <footer id="contact">
     <div class="footer-bottom">
