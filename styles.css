@@ -535,6 +535,7 @@ textarea {
 
 .hero-copy {
   padding-right: 10px;
+  text-align: center;
 }
 
 .hero h1,
@@ -550,6 +551,7 @@ textarea {
 
 .hero h1 {
   font-size: clamp(44px, 5.4vw, 76px);
+  margin: 14px 0 12px;
 }
 
 .hero h1 em,
@@ -583,7 +585,6 @@ textarea {
   justify-content: center;
   align-items: center;
   gap: 16px;
-  max-width: 440px;
 }
 
 .hero-note {
