@@ -1117,9 +1117,13 @@ function submitCODOrder(event) {
       </div>
 
       <div class="order-summary-actions">
-        <button type="button" class="button button-dark" onclick="copyOrderSummary()">${t("order_copy_btn")}</button>
-        <button type="button" class="button button-outline" onclick="reopenCheckoutForm()">${t("order_edit_btn")}</button>
-        <a class="button button-outline" href="category.html">${t("cart_continue")}</a>
+        <a
+          class="button button-dark"
+          href="https://wa.me/${LIORA_CONFIG.whatsappNumber}?text=${encodeURIComponent(summaryText)}"
+          target="_blank"
+          rel="noopener"
+          data-i18n="btn_confirm_wp"
+        >${t("btn_confirm_wp")}</a>
       </div>
     `;
     summaryPanel.hidden = false;
